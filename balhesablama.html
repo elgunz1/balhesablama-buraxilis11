@@ -6,46 +6,65 @@
   <meta name="description" content="11-ci sinif buraxılış imtahanı üçün qeyri-rəsmi bal kalkulyatoru.">
   <title>11-ci sinif buraxılış balı kalkulyatoru</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: clamp(.75rem,4vw,2rem); background: #f0f4f8; color: #172b3a; font: 1rem/1.5 system-ui, sans-serif; }
-    main { max-width: 43rem; margin: 0 auto; padding: clamp(1rem,4vw,2rem); background: white; border-radius: 1rem; box-shadow: 0 5px 20px #172b3a18; }
-    h1 { margin: 0; font-size: clamp(1.35rem,4.5vw,2rem); line-height: 1.2; }
-    p { margin: .75rem 0 1rem; }
-    fieldset { min-inline-size: 0; margin: 0 0 1rem; padding: .75rem 1rem 1rem; border: 1px solid #bfccd6; border-radius: .65rem; }
-    legend { font-weight: 700; padding: 0 .25rem; }
-    .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9.75rem),1fr)); gap: .75rem; }
-    label { display: block; margin-bottom: .25rem; }
-    input, button { font: inherit; border-radius: .5rem; min-height: 2.75rem; }
-    input { width: 100%; border: 1px solid #8497a6; padding: .45rem .65rem; }
-    input[aria-invalid="true"] { border-color: #a12521; }
+    :root { color-scheme: light; --ink: #152746; --sub: #4e6077; --teal: #0b655a; --teal-light: #dff6ee; --line: #c7d6e4; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(.75rem,4vw,2.75rem); background: #eef4f8; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 67rem; margin: 0 auto; }
+    .hero { padding: clamp(1.3rem,4.5vw,3rem); color: #fff; background: radial-gradient(ellipse at 90% 25%,#165761 0,transparent 60%),#132741; border-radius: 1.25rem; margin-bottom: 1rem; }
+    .eyebrow { display: inline-block; margin: 0 0 .7rem; color: #b7f3e1; font-size: .86rem; font-weight: 750; letter-spacing: .06em; }
+    h1 { margin: 0; max-width: 23ch; font-size: clamp(1.7rem,4.7vw,3rem); line-height: 1.1; letter-spacing: -.03em; }
+    .hero p:last-child { margin: .65rem 0 0; color: #dcecf4; max-width: 36rem; }
+    .layout { display: grid; gap: 1rem; align-items: start; }
+    @media (min-width: 53rem) { .layout { grid-template-columns: minmax(0,1fr) minmax(15rem,.62fr); } }
+    .panel { min-width: 0; padding: clamp(1rem,3vw,1.5rem); background: #fff; border: 1px solid #dce6ee; border-radius: 1rem; box-shadow: 0 .2rem .7rem #1836530a; }
+    .panel h2 { margin: 0; font-size: 1.22rem; }
+    .instructions { margin: .25rem 0 1.05rem; color: var(--sub); }
+    fieldset { min-inline-size: 0; margin: 0 0 .9rem; padding: .55rem .8rem .8rem; border: 1px solid var(--line); border-radius: .7rem; background: #f8fbfd; }
+    legend { display: flex; gap: .5rem; align-items: center; font-weight: 750; padding: 0 .3rem; }
+    .number { border-radius: 50%; background: var(--teal-light); color: var(--teal); min-width: 1.6rem; text-align: center; font-size: .8rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap: .65rem; }
+    label { display: block; margin-bottom: .26rem; font-size: .9rem; font-weight: 600; }
+    input, button { font: inherit; border-radius: .55rem; min-height: 2.75rem; }
+    input { width: 100%; border: 1px solid #8298ad; padding: .42rem .55rem; background: white; color: var(--ink); }
+    input::placeholder { color: #546b80; opacity: 1; }
+    input[aria-invalid="true"] { border-color: #a12521; background: #fff6f5; }
     :focus-visible { outline: 3px solid #17629c; outline-offset: 2px; }
     .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
-    button { padding: .55rem .9rem; border: 1px solid #22603b; color: white; background: #22603b; cursor: pointer; font-weight: 650; }
+    button { padding: .55rem .95rem; border: 1px solid var(--teal); color: white; background: var(--teal); cursor: pointer; font-weight: 700; }
     button:hover { filter: brightness(.9); }
-    button[type="reset"] { background: white; color: #22603b; }
-    #feedback { color: #a12521; font-weight: 650; }
+    button[type="reset"] { background: white; color: var(--teal); }
+    #feedback { margin: .65rem 0 0; color: #a12521; font-weight: 650; }
     #feedback:empty { margin: 0; }
-    #summary { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid #9fc4ac; border-radius: .65rem; background: #eff8f2; }
-    #summary h2 { margin: 0; font-size: 1.25rem; }
-    #summary dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: .5rem 0 0; }
-    #summary dd { margin: 0; font-weight: 650; }
-    .note { margin: 1rem 0 0; color: #435869; font-size: .9rem; }
+    .result-panel { border-top: .24rem solid var(--teal); }
+    .result-panel p { margin: .45rem 0 0; color: var(--sub); font-size: .9rem; }
+    #summary { margin-top: .85rem; }
+    #summary-title { margin: 0; padding: .65rem .75rem; border-radius: .65rem; background: var(--teal-light); color: var(--teal); }
+    #total-score { display: block; font-size: clamp(1.75rem,5vw,2.6rem); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #summary dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,auto); gap: .45rem .65rem; margin: .8rem 0 0; }
+    #summary dd { margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+    .result-panel .note { margin-top: 1.15rem; padding-top: .75rem; border-top: 1px solid var(--line); }
   </style>
 </head>
 <body>
 <main>
-  <h1>11-ci sinif buraxılış balı kalkulyatoru</h1>
-  <p id="instructions">Hər fənn üzrə nəticəni daxil edin. Boş xanalar 0 sayılır.</p>
-  <form id="calculator" aria-describedby="instructions" novalidate>
+  <header class="hero">
+    <p class="eyebrow">11-Cİ SİNİF · BURAXILIŞ İMTAHANI</p>
+    <h1>Buraxılış balı kalkulyatoru</h1>
+    <p>Ümumi balı və hər üç fənn üzrə nəticəni bir yerdə hesablayın.</p>
+  </header>
+  <div class="layout">
+  <form class="panel" id="calculator" aria-labelledby="form-title" aria-describedby="instructions" novalidate>
+    <h2 id="form-title">Cavab nəticələri</h2>
+    <p class="instructions" id="instructions">Hər fənn üzrə düzgün cavabların sayını daxil edin. Boş xanalar 0 sayılır.</p>
     <fieldset>
-      <legend>Azərbaycan dili</legend>
+      <legend><span class="number" aria-hidden="true">1</span>Azərbaycan dili</legend>
       <div class="fields">
         <div><label for="azdili_q">Qapalı suallar</label><input id="azdili_q" name="azdili_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 20"></div>
         <div><label for="azdili_y">Yazılı tapşırıqlar</label><input id="azdili_y" name="azdili_y" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 10"></div>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Riyaziyyat</legend>
+      <legend><span class="number" aria-hidden="true">2</span>Riyaziyyat</legend>
       <div class="fields">
         <div><label for="riyaziyyat_q">Qapalı suallar</label><input id="riyaziyyat_q" name="riyaziyyat_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 13"></div>
         <div><label for="riyaziyyat_a">Açıq suallar</label><input id="riyaziyyat_a" name="riyaziyyat_a" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 5"></div>
@@ -53,7 +72,7 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>İngilis dili</legend>
+      <legend><span class="number" aria-hidden="true">3</span>İngilis dili</legend>
       <div class="fields">
         <div><label for="ing_q">Qapalı suallar</label><input id="ing_q" name="ing_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 23"></div>
         <div><label for="ing_y">Yazılı tapşırıqlar</label><input id="ing_y" name="ing_y" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 7"></div>
@@ -62,20 +81,26 @@
     <div class="actions"><button type="submit">Balı hesabla</button><button type="reset">Təmizlə</button></div>
     <p id="feedback" role="alert"></p>
   </form>
-  <section id="summary" aria-labelledby="summary-title" tabindex="-1" hidden>
-    <h2 id="summary-title">Ümumi bal: <span id="total-score"></span></h2>
+  <section class="panel result-panel" aria-labelledby="result-panel-title">
+    <h2 id="result-panel-title">Nəticə</h2>
+    <p id="empty-result">Balı hesabladıqdan sonra nəticələr burada görünəcək.</p>
+    <div id="summary" aria-labelledby="summary-title" tabindex="-1" hidden>
+    <h3 id="summary-title">Ümumi bal <span id="total-score"></span></h3>
     <dl>
       <dt>Azərbaycan dili</dt><dd id="az-score"></dd>
       <dt>Riyaziyyat</dt><dd id="math-score"></dd>
       <dt>İngilis dili</dt><dd id="english-score"></dd>
     </dl>
+    </div>
+    <p class="note">Qeyri-rəsmi hesablamadır. Nəticə rəsmi imtahan balını əvəz etmir.</p>
   </section>
-  <p class="note">Bu, qeyri-rəsmi hesablamadır. Nəticə rəsmi imtahan balını əvəz etmir.</p>
+  </div>
 </main>
 <script>
 const form = document.getElementById('calculator');
 const feedback = document.getElementById('feedback');
 const summary = document.getElementById('summary');
+const emptyResult = document.getElementById('empty-result');
 const format = new Intl.NumberFormat('az-AZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const inputs = [...form.querySelectorAll('input')];
 
@@ -95,6 +120,7 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   clearError();
   summary.hidden = true;
+  emptyResult.hidden = false;
   const values = {};
   for (const input of inputs) {
     const value = input.value === '' ? 0 : input.valueAsNumber;
@@ -114,6 +140,7 @@ form.addEventListener('submit', event => {
   for (const [id, score] of Object.entries(scores)) {
     document.getElementById(id + '-score').textContent = format.format(Number(score.toFixed(1)));
   }
+  emptyResult.hidden = true;
   summary.hidden = false;
   summary.focus();
 });
@@ -121,11 +148,13 @@ form.addEventListener('submit', event => {
 form.addEventListener('input', event => {
   if (event.target.hasAttribute('aria-invalid')) clearError();
   summary.hidden = true;
+  emptyResult.hidden = false;
 });
 
 form.addEventListener('reset', () => {
   clearError();
   summary.hidden = true;
+  emptyResult.hidden = false;
 });
 </script>
 </body>
