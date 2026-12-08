@@ -1,109 +1,132 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="az">
 <head>
-<meta charset="UTF-8">
-<title>11-ci Sinif Buraxılış Bal Hesablayıcı</title>
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f0f4f8;
-    display: flex;
-    justify-content: center;
-    padding: 20px;
-  }
-  .container {
-    background: #fff;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-    width: 450px;
-  }
-  h2 { text-align: center; color: #333; }
-  label { display: block; margin-top: 15px; color: #555; }
-  input[type="number"] {
-    width: 100%;
-    padding: 8px;
-    margin-top: 5px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-  }
-  button {
-    margin-top: 20px;
-    width: 100%;
-    padding: 10px;
-    border: none;
-    background: #4CAF50;
-    color: white;
-    font-size: 16px;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  button:hover { background: #45a049; }
-  .result {
-    margin-top: 20px;
-    text-align: center;
-    font-size: 20px;
-    color: #333;
-    font-weight: bold;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="11-ci sinif buraxılış imtahanı üçün qeyri-rəsmi bal kalkulyatoru.">
+  <title>11-ci sinif buraxılış balı kalkulyatoru</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(.75rem,4vw,2rem); background: #f0f4f8; color: #172b3a; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 43rem; margin: 0 auto; padding: clamp(1rem,4vw,2rem); background: white; border-radius: 1rem; box-shadow: 0 5px 20px #172b3a18; }
+    h1 { margin: 0; font-size: clamp(1.35rem,4.5vw,2rem); line-height: 1.2; }
+    p { margin: .75rem 0 1rem; }
+    fieldset { min-inline-size: 0; margin: 0 0 1rem; padding: .75rem 1rem 1rem; border: 1px solid #bfccd6; border-radius: .65rem; }
+    legend { font-weight: 700; padding: 0 .25rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9.75rem),1fr)); gap: .75rem; }
+    label { display: block; margin-bottom: .25rem; }
+    input, button { font: inherit; border-radius: .5rem; min-height: 2.75rem; }
+    input { width: 100%; border: 1px solid #8497a6; padding: .45rem .65rem; }
+    input[aria-invalid="true"] { border-color: #a12521; }
+    :focus-visible { outline: 3px solid #17629c; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    button { padding: .55rem .9rem; border: 1px solid #22603b; color: white; background: #22603b; cursor: pointer; font-weight: 650; }
+    button:hover { filter: brightness(.9); }
+    button[type="reset"] { background: white; color: #22603b; }
+    #feedback { color: #a12521; font-weight: 650; }
+    #feedback:empty { margin: 0; }
+    #summary { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid #9fc4ac; border-radius: .65rem; background: #eff8f2; }
+    #summary h2 { margin: 0; font-size: 1.25rem; }
+    #summary dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; margin: .5rem 0 0; }
+    #summary dd { margin: 0; font-weight: 650; }
+    .note { margin: 1rem 0 0; color: #435869; font-size: .9rem; }
+  </style>
 </head>
 <body>
-<div class="container">
-  <h2>Buraxılış Bal Hesablayıcı</h2>
-
-  <!-- Azərbaycan dili -->
-  <label for="azdili_q">Azərbaycan dili qapalı sual sayı:</label>
-  <input type="number" id="azdili_q" placeholder="Məs: 20">
-
-  <label for="azdili_y">Azərbaycan dili yazılı iş sual sayı:</label>
-  <input type="number" id="azdili_y" placeholder="Məs: 10">
-
-  <!-- Riyaziyyat -->
-  <label for="riyaziyyat_q">Riyaziyyat qapalı sual sayı:</label>
-  <input type="number" id="riyaziyyat_q" placeholder="Məs: 13">
-
-  <label for="riyaziyyat_a">Riyaziyyat açıq sual sayı:</label>
-  <input type="number" id="riyaziyyat_a" placeholder="Məs: 5">
-
-  <label for="riyaziyyat_y">Riyaziyyat yazılı iş sual sayı:</label>
-  <input type="number" id="riyaziyyat_y" placeholder="Məs: 7">
-
-  <!-- İngilis dili -->
-  <label for="ing_q">İngilis dili qapalı sual sayı:</label>
-  <input type="number" id="ing_q" placeholder="Məs: 23">
-
-  <label for="ing_y">İngilis dili yazılı iş sual sayı:</label>
-  <input type="number" id="ing_y" placeholder="Məs: 7">
-
-  <button onclick="hesabla()">Balı Hesabla</button>
-
-  <div class="result" id="result"></div>
-</div>
-
+<main>
+  <h1>11-ci sinif buraxılış balı kalkulyatoru</h1>
+  <p id="instructions">Hər fənn üzrə nəticəni daxil edin. Boş xanalar 0 sayılır.</p>
+  <form id="calculator" aria-describedby="instructions" novalidate>
+    <fieldset>
+      <legend>Azərbaycan dili</legend>
+      <div class="fields">
+        <div><label for="azdili_q">Qapalı suallar</label><input id="azdili_q" name="azdili_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 20"></div>
+        <div><label for="azdili_y">Yazılı tapşırıqlar</label><input id="azdili_y" name="azdili_y" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 10"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Riyaziyyat</legend>
+      <div class="fields">
+        <div><label for="riyaziyyat_q">Qapalı suallar</label><input id="riyaziyyat_q" name="riyaziyyat_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 13"></div>
+        <div><label for="riyaziyyat_a">Açıq suallar</label><input id="riyaziyyat_a" name="riyaziyyat_a" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 5"></div>
+        <div><label for="riyaziyyat_y">Yazılı tapşırıqlar</label><input id="riyaziyyat_y" name="riyaziyyat_y" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 7"></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>İngilis dili</legend>
+      <div class="fields">
+        <div><label for="ing_q">Qapalı suallar</label><input id="ing_q" name="ing_q" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 23"></div>
+        <div><label for="ing_y">Yazılı tapşırıqlar</label><input id="ing_y" name="ing_y" type="number" min="0" step="any" inputmode="decimal" placeholder="Məs.: 7"></div>
+      </div>
+    </fieldset>
+    <div class="actions"><button type="submit">Balı hesabla</button><button type="reset">Təmizlə</button></div>
+    <p id="feedback" role="alert"></p>
+  </form>
+  <section id="summary" aria-labelledby="summary-title" tabindex="-1" hidden>
+    <h2 id="summary-title">Ümumi bal: <span id="total-score"></span></h2>
+    <dl>
+      <dt>Azərbaycan dili</dt><dd id="az-score"></dd>
+      <dt>Riyaziyyat</dt><dd id="math-score"></dd>
+      <dt>İngilis dili</dt><dd id="english-score"></dd>
+    </dl>
+  </section>
+  <p class="note">Bu, qeyri-rəsmi hesablamadır. Nəticə rəsmi imtahan balını əvəz etmir.</p>
+</main>
 <script>
-function hesabla() {
-  // Azərbaycan dili
-  let az_q = parseFloat(document.getElementById('azdili_q').value) || 0;
-  let az_y = parseFloat(document.getElementById('azdili_y').value) || 0;
-  let az_bal = az_q * 2.5 + az_y * 5;
+const form = document.getElementById('calculator');
+const feedback = document.getElementById('feedback');
+const summary = document.getElementById('summary');
+const format = new Intl.NumberFormat('az-AZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const inputs = [...form.querySelectorAll('input')];
 
-  // Riyaziyyat
-  let riy_q = parseFloat(document.getElementById('riyaziyyat_q').value) || 0;
-  let riy_a = parseFloat(document.getElementById('riyaziyyat_a').value) || 0;
-  let riy_y = parseFloat(document.getElementById('riyaziyyat_y').value) || 0;
-  let riy_bal = riy_q * 3.1 + riy_a * 3.1 + riy_y * 6.3;
-
-  // İngilis dili
-  let ing_q = parseFloat(document.getElementById('ing_q').value) || 0;
-  let ing_y = parseFloat(document.getElementById('ing_y').value) || 0;
-  let ing_bal = ing_q * 2.7 + ing_y * 5.4;
-
-  // Ümumi bal
-  let total = az_bal + riy_bal + ing_bal;
-
-  document.getElementById('result').innerText = `Ümumi balınız: ${total.toFixed(1)}`;
+function calculateScores(values) {
+  const az = values.azdili_q * 2.5 + values.azdili_y * 5;
+  const math = values.riyaziyyat_q * 3.1 + values.riyaziyyat_a * 3.1 + values.riyaziyyat_y * 6.3;
+  const english = values.ing_q * 2.7 + values.ing_y * 5.4;
+  return { az, math, english, total: az + math + english };
 }
+
+function clearError() {
+  feedback.textContent = '';
+  inputs.forEach(input => input.removeAttribute('aria-invalid'));
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  clearError();
+  summary.hidden = true;
+  const values = {};
+  for (const input of inputs) {
+    const value = input.value === '' ? 0 : input.valueAsNumber;
+    if (input.validity.badInput || !Number.isFinite(value) || value < 0) {
+      input.setAttribute('aria-invalid', 'true');
+      feedback.textContent = input.labels[0].textContent + ': sıfır və ya müsbət ədəd daxil edin.';
+      input.focus();
+      return;
+    }
+    values[input.name] = value;
+  }
+  const scores = calculateScores(values);
+  if (!Number.isFinite(scores.total)) {
+    feedback.textContent = 'Daxil etdiyiniz ədədlər hesablanmaq üçün çox böyükdür.';
+    return;
+  }
+  for (const [id, score] of Object.entries(scores)) {
+    document.getElementById(id + '-score').textContent = format.format(Number(score.toFixed(1)));
+  }
+  summary.hidden = false;
+  summary.focus();
+});
+
+form.addEventListener('input', event => {
+  if (event.target.hasAttribute('aria-invalid')) clearError();
+  summary.hidden = true;
+});
+
+form.addEventListener('reset', () => {
+  clearError();
+  summary.hidden = true;
+});
 </script>
 </body>
 </html>
