@@ -1,6 +1,14 @@
 # 11-ci sinif buraxılış balı kalkulyatoru
 
+**[Canlı demonu aç](https://elgunz1.github.io/balhesablama-buraxilis11/balhesablama.html)**
+
 Azərbaycan dili, riyaziyyat və ingilis dili üzrə əvvəlcədən müəyyən edilmiş əmsallarla təxmini nəticəni hesablamaq üçün sadə, qeyri-rəsmi vasitədir.
+
+## Layihə haqqında
+
+Kalkulyatorun interfeysi fənlər üzrə qruplaşdırılıb. Nəticə ekranında ümumi bal və fənlər üzrə bölgü görünür. Dizayn yenilənərkən əvvəlki hesablama məntiqi saxlanılıb.
+
+**Texnologiyalar:** HTML, CSS, JavaScript.
 
 ## İstifadə
 
